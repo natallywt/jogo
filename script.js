@@ -124,9 +124,11 @@ function respostaSelecionada(opcaoSelecionada) {
 
   if (
     opcaoSelecionada.tipo === "trocar" &&
-    (destino === atual || chegada.final === "conclusao")
+    (destino === atual ||
+      !mudouDeCaminho ||
+      chegada.final === "conclusao")
   ) {
-    console.error("A troca deve levar a uma pergunta diferente.");
+    console.error("A troca deve levar a uma pergunta diferente no outro caminho.");
     return;
   }
 
