@@ -126,6 +126,12 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
+.opcoes-inicio {
+  display: grid;
+  width: min(100%, 460px);
+  gap: 12px;
+}
+
 .iniciar-btn,
 .novamente-btn,
 .creditos-btn,

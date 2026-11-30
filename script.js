@@ -1,5 +1,5 @@
 import { perguntas } from "./perguntas.js";
-import { aleatorio } from "./aleatorio.js";
+import { aleatorio, embaralhar } from "./aleatorio.js";
 const caixaPerguntas = document.querySelector(".caixa-perguntas");
 const rotuloQuadro = document.querySelector(".rotulo-quadro");
 const textoPergunta = document.querySelector(".texto-pergunta");
@@ -9,7 +9,8 @@ const caixaResultado = document.querySelector(".caixa-resultado");
 const textoResultado = document.querySelector(".texto-resultado");
 const tituloResultado = document.querySelector(".titulo-resultado");
 const telaInicial = document.querySelector(".tela-inicial");
-const botaoIniciar = document.querySelector(".iniciar-btn");
+const botaoCaminhoA = document.querySelector(".caminho-a-btn");
+const botaoCaminhoB = document.querySelector(".caminho-b-btn");
 const botaoJogarNovamente = document.querySelector(".novamente-btn");
 const botaoCreditos = document.querySelector(".creditos-btn");
 const telaCreditos = document.querySelector(".tela-creditos");
@@ -21,13 +22,15 @@ const perguntasPontuadas = new Set();
 const historicoPerguntas = [];
 let faseDaPartida = "inicio";
 
-botaoIniciar.addEventListener("click", iniciaJogo);
+botaoCaminhoA.addEventListener("click", () => iniciaJogo(0));
+botaoCaminhoB.addEventListener("click", () => iniciaJogo(1));
 botaoJogarNovamente.addEventListener("click", reiniciaJogo);
 botaoCreditos.addEventListener("click", mostraCreditos);
 botaoVoltarInicio.addEventListener("click", reiniciaJogo);
 
-function iniciaJogo() {
+function iniciaJogo(indiceInicial) {
   reiniciaJogo();
+  atual = indiceInicial;
   faseDaPartida = "jogando";
   historicoPerguntas.push(atual);
 
@@ -69,12 +72,12 @@ function mostraPergunta() {
     return;
   }
 
-  rotuloQuadro.textContent = `QUADRO ${String(atual + 1).padStart(2, "0")}`;
+  rotuloQuadro.textContent = `QUADRO ${String(historicoPerguntas.length).padStart(2, "0")}`;
   textoPergunta.textContent = perguntaAtual.enunciado;
   marcadorPontos.textContent = `PONTOS ${pontuacao}`;
   caixaAlternativas.replaceChildren();
 
-  for (const alternativa of perguntaAtual.alternativas) {
+  for (const alternativa of embaralhar(perguntaAtual.alternativas)) {
     const botao = document.createElement("button");
     botao.textContent = alternativa.texto;
     botao.disabled = alternativa.disponivel === false;
@@ -112,7 +115,6 @@ function respostaSelecionada(opcaoSelecionada) {
   const mudouDeCaminho = origem.caminho !== chegada.caminho;
 
   if (
-    atual !== 0 &&
     mudouDeCaminho &&
     !["trocar", "voltar"].includes(opcaoSelecionada.tipo)
   ) {
@@ -120,8 +122,11 @@ function respostaSelecionada(opcaoSelecionada) {
     return;
   }
 
-  if (opcaoSelecionada.tipo === "trocar" && !mudouDeCaminho) {
-    console.error("A troca deve levar a outro caminho.");
+  if (
+    opcaoSelecionada.tipo === "trocar" &&
+    (destino === atual || chegada.final === "conclusao")
+  ) {
+    console.error("A troca deve levar a uma pergunta diferente.");
     return;
   }
 
